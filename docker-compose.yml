@@ -34,7 +34,7 @@ services:
       - ./volumes/qdrant:/qdrant/storage
 
   ragfish:
-    image: ragfish/ragfish:latest
+    image: ragfishai/ragfish:0.1.0
     restart: unless-stopped
     init: true
     depends_on:
@@ -45,14 +45,14 @@ services:
       qdrant:
         condition: service_started
     ports:
-      - "8000:8000"
+      - "8011:8011"
     volumes:
       - ./volumes/uploads:/app/uploads
       - ./volumes/data:/app/data
     environment:
       # Server. JWT_SECRET and SETTINGS_ENCRYPTION_KEY are generated on first start.
       NODE_ENV: production
-      PORT: 8000
+      PORT: 8011
       LOG_LEVEL: info
       APP_MODE: standalone
 

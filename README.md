@@ -8,7 +8,7 @@ Everything RAGfish needs is defined in `docker-compose.yml`. There is no separat
 
 - [Docker](https://docs.docker.com/get-docker/) with Docker Compose v2 (the `docker compose` command)
 - An OpenAI API key
-- Port `8000` available on the host
+- Port `8011` available on the host
 
 ## Quick start
 
@@ -28,7 +28,7 @@ On the first start, RAGfish creates its database schema, enables the data source
 
 ### 2. Create the admin account
 
-Open [http://localhost:8000](http://localhost:8000). On the first visit, RAGfish shows the setup screen.
+Open [http://localhost:8011](http://localhost:8011). On the first visit, RAGfish shows the setup screen.
 
 1. Enter your name, email, phone number, and a password, then click **Next**.
 2. Choose your language, country, and timezone, then click **Create account**.
@@ -43,13 +43,13 @@ Open the user menu, choose **Settings**, and enter your OpenAI API key in **AI M
 
 The key is used for chat, indexing, and OCR, and is stored encrypted in the database.
 
-The API is available at `http://localhost:8000/api`, and interactive API docs are at [http://localhost:8000/api/docs](http://localhost:8000/api/docs).
+The API is available at `http://localhost:8011/api`, and interactive API docs are at [http://localhost:8011/api/docs](http://localhost:8011/api/docs).
 
 ## Services
 
 | Service | Image | Purpose |
 |---|---|---|
-| `ragfish` | `ragfish/ragfish:latest` | Web app, API, and background indexing worker |
+| `ragfish` | `ragfishai/ragfish:0.1.0` | Web app, API, and background indexing worker |
 | `postgres` | `postgres:16-alpine` | Users, assistants, settings, and other application data |
 | `redis` | `redis:7-alpine` | Queue for indexing jobs |
 | `qdrant` | `qdrant/qdrant:v1.18.0` | Vector storage for search |
@@ -113,9 +113,10 @@ sudo rm -rf volumes
 
 ## Upgrade
 
-Back up `volumes/` first, then pull the new image and recreate the containers:
+`docker-compose.yml` pins a specific RAGfish version. Back up `volumes/` first, then get the latest compose file, pull the new image, and recreate the containers:
 
 ```bash
+git pull
 docker compose pull
 docker compose up -d --wait
 ```
@@ -138,7 +139,7 @@ To use a different port on the host, change only the first number. For example, 
 
 ```yaml
     ports:
-      - "8080:8000"
+      - "8080:8011"
 ```
 
 ### Settings you may want to change
@@ -197,7 +198,7 @@ server {
     client_max_body_size 50m;
 
     location / {
-        proxy_pass http://127.0.0.1:8000;
+        proxy_pass http://127.0.0.1:8011;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Host $host;
@@ -213,14 +214,14 @@ When the proxy runs on the same host, bind RAGfish to localhost so that traffic 
 
 ```yaml
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8011:8011"
 ```
 
 ## Troubleshooting
 
 **A service does not start.** Check its status and logs with `docker compose ps` and `docker compose logs ragfish`.
 
-**Port 8000 is already in use.** Stop the other program or [change the host port](#port).
+**Port 8011 is already in use.** Stop the other program or [change the host port](#port).
 
 **The sign-in page appears instead of the setup screen.** The admin account already exists. Sign in with it, or [start over](#start-over) if you no longer need the data.
 
