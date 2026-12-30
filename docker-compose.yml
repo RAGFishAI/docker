@@ -1,0 +1,75 @@
+name: ragfish
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ragfish
+      POSTGRES_PASSWORD: &db_password ragfish-internal
+      POSTGRES_DB: ragfish
+    volumes:
+      - ./volumes/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ragfish -d ragfish"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - ./volumes/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:v1.18.0
+    restart: unless-stopped
+    volumes:
+      - ./volumes/qdrant:/qdrant/storage
+
+  ragfish:
+    image: ragfish/ragfish:latest
+    restart: unless-stopped
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./volumes/uploads:/app/uploads
+      - ./volumes/data:/app/data
+    environment:
+      # Server. JWT_SECRET and SETTINGS_ENCRYPTION_KEY are generated on first start.
+      NODE_ENV: production
+      PORT: 8000
+      LOG_LEVEL: info
+      APP_MODE: standalone
+
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ragfish
+      DB_PASSWORD: *db_password
+      DB_NAME: ragfish
+      DB_INIT_SCHEMA: "true"
+
+      REDIS_URL: redis://redis:6379
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_VECTOR_SIZE: 1536
+      QDRANT_DISTANCE: Cosine
+
+      UPLOAD_DIR: /app/uploads
+      SPREADSHEET_DB_PATH: /app/data/spreadsheets.db
+      EMBEDDING_CHUNK_SIZE: 1000
+      EMBEDDING_CHUNK_OVERLAP: 200
+      RAG_TOP_K: 5

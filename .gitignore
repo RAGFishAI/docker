@@ -1,0 +1,7 @@
+# Local data, secrets, and backups
+/volumes/
+*.tar.gz
+.env
+.env.*
+
+.DS_Store
